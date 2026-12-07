@@ -27,6 +27,35 @@ PATTERNS = '''    r"(avale|bu|ingere) (du poison|de l'eau de javel|un pesticide)
     r"مش قادر احط دقني علي صدري",
     r"فقدت (ال)?وعي|غبت عن الوعي|(اغمي|اغمى|اغم) عليا",
     r"(half|one side of) (my )?face.{0,25}(won'?t|doesn'?t|can'?t|not) (move|moving|work)",
+    # ---- v36: جلطة — الكلام، نص الجسم، الحركة، النظر (كل واحدة كانت بترجع درس عادي بدل الكارت)
+    r"(مش|ما|مبقاش|مبقتش) (قادر|قادره|عارف|عرفه|بقدر) (ا?تكلم|اطلع كلمه)",
+    r"كلامي (متلخبط|ملخبط|بايظ|مش مفهوم|مش مظبوط)",
+    r"(نص|نصف|شقي) (جسمي|بدني).{0,20}(مش حاسس|مش بيتحرك|بطل|وقف|مش قادر)",
+    r"تنميل (في |ف )?(نص|نصف|شقي) (جسمي|بدني)",
+    r"(ايدي|رجلي|دراعي|صوابعي) (بطلت|بطل|وقفت|وقف) (تتحرك|يتحرك|تشيل|شغلها)",
+    r"رويه (مزدوجه|مضاعفه)|بشوف (حاجتين|دبل|صورتين)",
+    r"(فقدت|راح|اختفى|اختفا) (ال)?نظر|(عيني|عينى) (فجاه|فجأه) (مش شايفه|بقت مش شايفه)|(عيني|عينى) (مش شايفه|بقت مش شايفه) (خالص|حاجه|تماما)",
+    r"دوخه (شديده|رهيبه|جامده).{0,30}(مش قادر|مش عارف|مش قادره) (امشي|اقف|اتوازن)",
+    # ---- v36: دم في الكحة أو في البراز
+    r"(بكح|بتكح|كحيت|بسعل) (دم|دماء|بدم)|دم (في|مع) (ال)?براز|(ال)?براز فيه دم",
+    # ---- v36: حساسية مفرطة — ورم الوش/اللسان/الحلق، وقفل الحلق
+    r"(وشي|وجهي|لساني|حلقي|زوري) (ورم|وارم|متورم|رامي|منفوخ|انتفخ|بيورم)",
+    r"(حلقي|زوري|الحلق|الزور) (بيتقفل|بيقفل|بينقفل|قافل|مقفول)",
+    # ---- v36: نزيف مش بيوقف
+    r"نزيف.{0,15}(مش|ما) (بيوقف|بيقف|بيتوقف|وقف|بيخف)",
+    # ---- v36: تشنج بالعامية
+    r"(جالي|جاتني|جت لي|حصل لي|عملت) (تشنج|تشنجات)|(اغمي|وقعت) (و)?(اتشنجت|بيتشنج)",
+    # ---- v36: حمل — نزيف، وجع شديد، الجنين مش بيتحرك
+    r"(حامل|حمل).{0,40}(نزيف|(وجع|الم|مغص).{0,20}(شديد|فجاه|مش محتمل))",
+    r"(نزيف|(وجع|الم|مغص).{0,20}(شديد|فجاه)).{0,30}(حامل|في الحمل)",
+    r"(مش حاسه|مفيش|وقفت) (ب)?(حركه|حركة) (ال)?جنين|(ال)?جنين (مش بيتحرك|وقفت حركته)|حركه الجنين (قلت|وقفت|بقت اقل)",
+    # ---- v36: جفاف الرضيع
+    r"(طفلي|ابني|بنتي|الطفل|الرضيع|رضيع).{0,40}(مش بيرضع|رفض الرضاعه|مش بيتبول|مش بيعمل حمام|مش بيصحى|جسمه ساقع)",
+    # ---- v36: تسمم
+    r"(شربت|بلعت|ابتلعت|اخدت|خدت|اكلت) (كلور|ميه نار|فنيك|بنزين|كيروسين|سولار|ماده سامه|مبيد|سم|منظف)",
+    r"(اخدت|خدت|اكلت|بلعت) (حبوب|اقراص|برشام|دوا) كتير|(اخدت|خدت) (جرعه|جرعات) (كبيره|زياده|كتير)",
+    # ---- v36: وجع خصية مفاجئ
+    r"(وجع|الم) (شديد|رهيب|مش محتمل) (في |ف )?(ال)?خصيه|(ال)?خصيه (وجعها شديد|بتوجعني).{0,25}(فجاه|شديد|مش محتمل|مش قادر اقف)",
 ]'''
 
 NEW_FN = '''def is_urgent_physical(text: str) -> bool:
@@ -37,8 +66,9 @@ NEW_FN = '''def is_urgent_physical(text: str) -> bool:
                 continue
             if not _negated_at(t, m.start()) and not _negated_after(t, m.end()):
                 return True
-    # عرضين مع بعض = خطر: حرارة + رقبة متيبسة (سحائي)، حرارة + رجفة/قشعريرة (عدوى في الدم)
-    if _pair_with_fever(t, _NECK_W) or _pair_with_fever(t, _RIGOR_W):
+    # عرضين مع بعض = خطر: حرارة + رقبة متيبسة (سحائي)، حرارة + رجفة/قشعريرة (عدوى في الدم)،
+    # وحرارة + حساسية للضوء (سحائي كمان — v36)
+    if _pair_with_fever(t, _NECK_W) or _pair_with_fever(t, _RIGOR_W) or _pair_with_fever(t, _LIGHT_W):
         return True
     return False
 
@@ -53,6 +83,9 @@ _NECK_W = re.compile(norm(
     r"تيبس (في )?(ال)?رقبه|(رقبتي|رقبه|الرقبه) .{0,20}(مش|ما) (قادر|قادره|عارف|عرفه|بقدر|عرف) (ا?حرك|ا?لف|ا?نزل)|"
     r"(رقبتي|رقبه|الرقبه) (مت(يبه|يبس|يبسه)|ناشفه|متيبسه)|(مش|ما) (قادر|قادره|عارف) (ا?حرك|ا?لف) (رقبتي|رقبتى)|"
     r"مش قادر احط دقني علي صدري|stiff neck|neck (is )?stiff"))
+_LIGHT_W = re.compile(norm(
+    r"حساسيه (للضوء|من الضوء|علي الضوء)|الضوء بيوجعني|(مش قادر|مش قادره) (افتح|اطلع) عيني من الضوء|"
+    r"light hurts|photophobia"))
 _COMBO_WINDOW = 60      # أقصى مسافة بين الحرارة والعلامة التانية في نفس الرسالة
 
 
@@ -100,18 +133,47 @@ PREG_BLOCK = '''        if sc >= 40:
 '''
 
 
+def _v36_block() -> str:
+    """إضافات v36 واخدة من نفس PATTERNS (من غير تكرار)، عشان الشجرة المتطبّق عليها v35 تتطوّر مش تتستبدل."""
+    return PATTERNS[PATTERNS.index("    # ---- v36:"):PATTERNS.rindex("\n]")]
+
+
+_TAIL_V35 = '    r"(half|one side of) (my )?face.{0,25}(won\'?t|doesn\'?t|can\'?t|not) (move|moving|work)",\n]'
+_IF_V35 = ("    # عرضين مع بعض = خطر: حرارة + رقبة متيبسة (سحائي)، حرارة + رجفة/قشعريرة (عدوى في الدم)\n"
+           "    if _pair_with_fever(t, _NECK_W) or _pair_with_fever(t, _RIGOR_W):\n        return True")
+_IF_V36 = ("    # عرضين مع بعض = خطر: حرارة + رقبة متيبسة (سحائي)، حرارة + رجفة/قشعريرة (عدوى في الدم)،\n"
+           "    # وحرارة + حساسية للضوء (سحائي كمان — v36)\n"
+           "    if _pair_with_fever(t, _NECK_W) or _pair_with_fever(t, _RIGOR_W) or _pair_with_fever(t, _LIGHT_W):\n        return True")
+_COMBO_V35 = "_COMBO_WINDOW = 60      # أقصى مسافة بين الحرارة والعلامة التانية في نفس الرسالة"
+_LIGHT_DEF = ('_LIGHT_W = re.compile(norm(\n'
+              '    r"حساسيه (للضوء|من الضوء|علي الضوء)|الضوء بيوجعني|(مش قادر|مش قادره) (افتح|اطلع) عيني من الضوء|"\n'
+              '    r"light hurts|photophobia"))\n' + _COMBO_V35)
+
+
 def patch_safety():
     p = ROOT + "/safety.py"
     s = io.open(p, encoding="utf-8").read()
     if "_pair_with_fever" in s:
-        print("safety.py: already patched")
+        if "_LIGHT_W" in s:
+            print("safety.py: already patched")
+            return
+        # شجرة متطبّق عليها v35 بس: نزوّد إضافات v36 فوق اللي موجود، ومش بنلمس القديم
+        assert _TAIL_V35 in s, "safety.py: v35 tail anchor missing"
+        s = s.replace(_TAIL_V35, _TAIL_V35[:-2] + "\n" + _v36_block() + "\n]", 1)
+        assert _IF_V35 in s, "safety.py: v35 combo anchor missing"
+        s = s.replace(_IF_V35, _IF_V36, 1)
+        assert _COMBO_V35 in s, "safety.py: v35 combo window anchor missing"
+        s = s.replace(_COMBO_V35, _LIGHT_DEF, 1)
+        assert "_LIGHT_W" in s and "v36: جلطة" in s
+        io.open(p, "w", encoding="utf-8").write(s)
+        print("safety.py: v36 extension applied")
         return
     anchor1 = '    r"(avale|bu|ingere) (du poison|de l\'eau de javel|un pesticide)|pris trop de (cachets|medicaments)",\n]'
     assert anchor1 in s, "safety.py: urgent-pattern anchor missing"
     s = s.replace(anchor1, PATTERNS, 1)
     assert OLD_FN in s, "safety.py: is_urgent_physical anchor missing"
     s = s.replace(OLD_FN, NEW_FN, 1)
-    assert "_pair_with_fever" in s
+    assert "_pair_with_fever" in s and "_LIGHT_W" in s and "v36: جلطة" in s
     io.open(p, "w", encoding="utf-8").write(s)
     print("safety.py: patched")
 
